@@ -11,20 +11,25 @@ class Window:
         self.root.minsize(1280, 720)
         self.root.maxsize(1280, 720)
 
-        self.calendar()
+        self.tabs()
 
         self.root.mainloop()
 
 
-    def calendar(self):
+    def tabs(self):
         notebook = ttk.Notebook(self.root)
         notebook.pack(fill=BOTH, expand=True)
 
         tab1 = ttk.Frame(notebook)
+        tab2 = ttk.Frame(notebook)
+
         notebook.add(tab1, text="🗓️Адвент-календарь & Трекер")
+        notebook.add(tab2, text="🗺️RoadMaps / Карты развития")
 
         btn1 = ttk.Button(tab1, text="Кнопка на первой вкладке")
-        btn1.pack(pady=20)
+        btn1.pack(padx=5, pady=20)  
+        btn2 = ttk.Button(tab2, text="Кнопка на второй вкладке")
+        btn2.pack(padx=25, pady=20)      
 
 
 if __name__ == "__main__":
