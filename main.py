@@ -17,6 +17,9 @@ class Window:
 
 
     def tabs(self):
+        style = ttk.Style()
+        style.configure("TNotebook.Tab", font=("Arial", 14, "bold"), padding=[20, 10])
+
         notebook = ttk.Notebook(self.root)
         notebook.pack(fill=BOTH, expand=True)
 
