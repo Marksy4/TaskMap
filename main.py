@@ -20,6 +20,8 @@ class Window:
         style = ttk.Style()
         style.configure("TNotebook.Tab", font=("Arial", 14, "bold"), padding=[20, 10])
 
+        # добавить стилей для кнопки, сделать что бы выделялись при переключении вкладок
+        style.configure("TButton", font=("Arial", 12), padding=[10, 5])
         notebook = ttk.Notebook(self.root)
         notebook.pack(fill=BOTH, expand=True)
 
