@@ -19,18 +19,18 @@ class Window:
     def calendar(self, parent):
         # Здесь будет код для интерфейса вкладки "Адвент-календарь & Трекер"
         label = ttk.Label(parent, text="Это вкладка Адвент-календарь & Трекер", font=("Arial", 16))
-        label.pack(pady=20)
-        btn1 = ttk.Button(parent, text="Кнопка на первой вкладке")
-        btn1.pack(padx=5, pady=20)
+        label.pack(pady=20, anchor="w")
+        btn = ttk.Button(parent, text="Кнопка на первой вкладке")
+        btn.pack(pady=20, anchor="w")
 
 
     def roadmap(self, parent):
         # Здесь будет код для интерфейса вкладки "RoadMaps / Карты развития"
         label = ttk.Label(parent, text="📋Мои RoadMaps (Планы)", font=("Arial", 16))
-        label.pack(pady=20)
+        label.pack(pady=20, anchor="w" )
 
-        btn2 = ttk.Button(parent, text="Создать новый RoadMap")
-        btn2.pack(pady=20) 
+        btn = ttk.Button(parent, text="Создать новый RoadMap")
+        btn.pack(pady=20, anchor="w") 
 
 
     def drow(self):
