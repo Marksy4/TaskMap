@@ -1,4 +1,6 @@
+import json
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 from tkinter.messagebox import showinfo
 
@@ -13,6 +15,8 @@ TEXT = "#e6edf3"
 MUTED = "#9aabba"
 
 FONT = "Segoe UI"
+
+DATA_FILE = Path(__file__).with_name("roadmap_data.json")
 
 # Placeholder data for the layout preview only
 DEMO_PLANS = [
@@ -34,6 +38,16 @@ DEMO_STEPS = [
 
 DEMO_PLAN_TITLE = "Изучить Python & GUI"
 DEMO_STATUS = "Вкладка: RoadMaps • Выбран план: Изучить Python & GUI • Tkinter Python App • Сохранено в roadmap_data.json"
+
+
+def load_data():
+    # TODO: прочитать JSON из DATA_FILE и вернуть список планов
+    return []
+
+
+def save_data(roadmaps):
+    # TODO: записать список планов в DATA_FILE
+    pass
 
 
 class Window:
