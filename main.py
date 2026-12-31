@@ -41,7 +41,12 @@ DEMO_STATUS = "Вкладка: RoadMaps • Выбран план: Изучит�
 
 
 def load_data():
-    # TODO: прочитать JSON из DATA_FILE и вернуть список планов
+    if DATA_FILE.exists():
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            showinfo("Ошибка", "Не удалось загрузить данные из roadmap_data.json. Используются данные по умолчанию.")
     return []
 
 
@@ -59,6 +64,7 @@ class Window:
         self.root.configure(bg=BG)
 
         self.draw()
+        self.roadmaps = load_data()
 
         self.root.mainloop()
 
