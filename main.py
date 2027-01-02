@@ -1,43 +1,31 @@
+import calendar
 import json
 import tkinter as tk
+from datetime import date
 from pathlib import Path
 from tkinter import ttk
 from tkinter.messagebox import showinfo
 
-BG = "#1f2833"
-PANEL = "#28323d"
-FIELD = "#1f2833"
-BORDER = "#405063"
+BG = "#1b2430"
+PANEL = "#24303c"
+FIELD = "#1b2430"
+CARD = "#2c3a48"
+BORDER = "#3c4d5f"
 ACCENT = "#2f86a3"
 ACCENT_HOVER = "#3a9fc0"
 GREEN = "#23a56b"
-TEXT = "#e6edf3"
-MUTED = "#9aabba"
+TEXT = "#e8eef4"
+MUTED = "#93a4b5"
 
 FONT = "Segoe UI"
 
+MONTHS = [
+    "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+]
+WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+
 DATA_FILE = Path(__file__).with_name("roadmap_data.json")
-
-# Placeholder data for the layout preview only
-DEMO_PLANS = [
-    "⭐  Изучить Python & GUI  ›",
-    "⚙  Разработка пет-проекта",
-    "🏃  Спортивная подготовка 2027",
-    "📚  Книжный вызов (12 книг)",
-    "🌐  Изучение веб-разработки",
-]
-
-DEMO_STEPS = [
-    ("Шаг 1: Основы синтаксиса и ООП — Выполнено", True),
-    ("Шаг 2: Модули, функции и работа с JSON — Выполнено", True),
-    ("Шаг 3: Разработка GUI на Tkinter и ttk — Выполнено", True),
-    ("Шаг 4: Интеграция базы данных SQLite — В процессе", False),
-    ("Шаг 5: Сборка в исполняемый файл (.exe)", False),
-    ("Шаг 6: Финальный пет-проект и публикация на GitHub", False),
-]
-
-DEMO_PLAN_TITLE = "Изучить Python & GUI"
-DEMO_STATUS = "Вкладка: RoadMaps • Выбран план: Изучить Python & GUI • Tkinter Python App • Сохранено в roadmap_data.json"
 
 
 def load_data():
@@ -51,20 +39,23 @@ def load_data():
 
 
 def save_data(roadmaps):
-    # TODO: записать список планов в DATA_FILE
-    pass
+    try:
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(roadmaps, f, ensure_ascii=False, indent=4)
+    except IOError:
+        showinfo("Ошибка", "Не удалось сохранить данные в roadmap_data.json.")
 
 
 class Window:
     def __init__(self):
         self.root = tk.Tk()
-        self.root.title("🗓️ Advent Calendar & RoadMaps • Python Tkinter UI")
-        self.root.geometry("1280x720")
-        self.root.minsize(1100, 650)
+        self.root.title("🗓️ Advent Calendar & RoadMaps")
+        self.root.geometry("1280x760")
+        self.root.minsize(1100, 680)
         self.root.configure(bg=BG)
 
-        self.draw()
         self.roadmaps = load_data()
+        self.draw()
 
         self.root.mainloop()
 
@@ -75,65 +66,30 @@ class Window:
         style.theme_use("clam")
 
         style.configure("TFrame", background=BG)
+        style.configure("TLabel", background=BG, foreground=TEXT, font=(FONT, 11))
+        style.configure("Heading.TLabel", font=(FONT, 18, "bold"))
+        style.configure("Subtle.TLabel", background=BG, foreground=MUTED, font=(FONT, 10))
 
-        style.configure(
-            "TNotebook",
-            background=BG,
-            borderwidth=0,
-            tabmargins=[16, 10, 16, 0],
-        )
+        style.configure("TNotebook", background=BG, borderwidth=0, tabmargins=[16, 10, 16, 0])
         style.configure(
             "TNotebook.Tab",
             font=(FONT, 12, "bold"),
-            padding=[22, 10],
-            background="#2b3541",
+            padding=[24, 11],
+            background="#273340",
             foreground=MUTED,
             borderwidth=0,
-            focuscolor="#2b3541",
+            focuscolor="#273340",
         )
         style.map(
             "TNotebook.Tab",
-            background=[("selected", ACCENT), ("active", "#34424f")],
+            background=[("selected", ACCENT), ("active", "#324150")],
             foreground=[("selected", "#ffffff"), ("active", TEXT)],
-            padding=[("selected", [22, 10])],
         )
 
-        self._configure_button_style(
-            style,
-            "Primary.TButton",
-            background="#27333f",
-            border=ACCENT,
-            foreground=TEXT,
-            active_bg="#32424f",
-            active_border=ACCENT_HOVER,
-        )
-        self._configure_button_style(
-            style,
-            "Card.TButton",
-            background="#2b3642",
-            border=BORDER,
-            foreground=TEXT,
-            active_bg="#364351",
-            active_border="#55697e",
-        )
-        self._configure_button_style(
-            style,
-            "Muted.TButton",
-            background="#2b3642",
-            border=BORDER,
-            foreground=MUTED,
-            active_bg="#364351",
-            active_border="#55697e",
-        )
-        self._configure_button_style(
-            style,
-            "Add.TButton",
-            background="#27333f",
-            border=BORDER,
-            foreground=TEXT,
-            active_bg="#2f5c6b",
-            active_border=ACCENT,
-        )
+        self._button_style(style, "Primary.TButton", "#27333f", ACCENT, TEXT, "#32424f", ACCENT_HOVER, (14, 9))
+        self._button_style(style, "Muted.TButton", "#2b3642", BORDER, MUTED, "#364351", "#55697e", (14, 9))
+        self._button_style(style, "Day.TButton", "#2b3642", BORDER, TEXT, "#364351", ACCENT, (6, 12))
+        self._button_style(style, "Today.TButton", ACCENT, ACCENT_HOVER, "#ffffff", ACCENT_HOVER, ACCENT_HOVER, (6, 12))
 
         style.configure(
             "Card.TLabelframe",
@@ -154,6 +110,8 @@ class Window:
         style.configure("Card.TFrame", background=PANEL)
         style.configure("Card.TLabel", background=PANEL, foreground=TEXT, font=(FONT, 11))
         style.configure("Muted.TLabel", background=PANEL, foreground=MUTED, font=(FONT, 10))
+        style.configure("Weekday.TLabel", background=PANEL, foreground=MUTED, font=(FONT, 9, "bold"))
+        style.configure("Streak.TLabel", background=PANEL, foreground=TEXT, font=(FONT, 36, "bold"))
 
         style.configure(
             "Card.TCheckbutton",
@@ -172,7 +130,6 @@ class Window:
             background=[("active", PANEL)],
             foreground=[("active", "#ffffff")],
             indicatorbackground=[("selected", FIELD), ("active", "#2a3846")],
-            indicatorforeground=[("selected", "#ffffff")],
         )
 
         style.configure(
@@ -182,7 +139,7 @@ class Window:
             bordercolor=BORDER,
             lightcolor=GREEN,
             darkcolor=GREEN,
-            thickness=20,
+            thickness=18,
         )
 
         style.configure(
@@ -202,12 +159,12 @@ class Window:
         style.configure("Status.TLabel", background=BG, foreground=MUTED, font=(FONT, 10))
 
     @staticmethod
-    def _configure_button_style(style, name, background, border, foreground,
-                                active_bg, active_border):
+    def _button_style(style, name, background, border, foreground,
+                      active_bg, active_border, padding):
         style.configure(
             name,
             font=(FONT, 11),
-            padding=(14, 9),
+            padding=padding,
             background=background,
             foreground=foreground,
             bordercolor=border,
@@ -224,10 +181,9 @@ class Window:
             bordercolor=[("active", active_border)],
         )
 
-    # ------------------------------------------------------------- root layout
+    # ------------------------------------------------------------------ layout
     def draw(self):
         self.setup_styles()
-
         self.create_status_bar()
 
         self.notebook = ttk.Notebook(self.root)
@@ -239,40 +195,132 @@ class Window:
         self.notebook.add(tab1, text="🗓️ Адвент-календарь & Трекер")
         self.notebook.add(tab2, text="🗺️ RoadMaps / Карты развития")
 
-        self.calendar(tab1)
-        self.roadmap(tab2)
+        self.build_calendar(tab1)
+        self.build_roadmap(tab2)
 
     def create_status_bar(self):
         bar = ttk.Frame(self.root, style="Status.TFrame", padding=(16, 8))
         bar.pack(side=tk.BOTTOM, fill=tk.X)
 
-        self.status_label = ttk.Label(bar, text=DEMO_STATUS, style="Status.TLabel")
+        self.status_label = ttk.Label(
+            bar,
+            text="Advent Calendar & RoadMap • данные хранятся в roadmap_data.json",
+            style="Status.TLabel",
+        )
         self.status_label.pack(side=tk.LEFT)
 
     # ------------------------------------------------------------ calendar tab
-    def calendar(self, parent):
-        # Заглушка: макет этой вкладки ещё не готов
-        container = ttk.Frame(parent, padding=(24, 20))
+    def build_calendar(self, parent):
+        today = date.today()
+
+        container = ttk.Frame(parent, padding=(16, 12, 16, 10))
         container.pack(fill=tk.BOTH, expand=True)
 
-        label = ttk.Label(
-            container,
-            text="🗓️ Адвент-календарь & Трекер",
-            font=(FONT, 16, "bold"),
-        )
-        label.pack(pady=(0, 12), anchor="w")
+        header = ttk.Frame(container)
+        header.pack(fill=tk.X, pady=(0, 12))
+        ttk.Label(header, text="🗓️ Адвент-календарь", style="Heading.TLabel").pack(side=tk.LEFT)
+        ttk.Label(
+            header,
+            text=f"{MONTHS[today.month - 1]} {today.year}",
+            style="Subtle.TLabel",
+        ).pack(side=tk.LEFT, padx=(12, 0), pady=(7, 0))
 
-        hint = ttk.Label(
-            container,
-            text="Здесь появится сетка дней и трекер привычек.",
-            foreground=MUTED,
-            font=(FONT, 11),
+        content = ttk.Frame(container)
+        content.pack(fill=tk.BOTH, expand=True)
+
+        calendar_panel = ttk.LabelFrame(
+            content,
+            text="Дни месяца",
+            style="Card.TLabelframe",
+            padding=(14, 12),
         )
-        hint.pack(anchor="w")
+        calendar_panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 12))
+
+        self.build_calendar_grid(calendar_panel, today)
+
+        side = ttk.Frame(content, width=340)
+        side.pack(side=tk.LEFT, fill=tk.Y)
+        side.pack_propagate(False)
+        self.build_calendar_side(side, today)
+
+    def build_calendar_grid(self, parent, today):
+        for col, name in enumerate(WEEKDAYS):
+            parent.columnconfigure(col, weight=1, uniform="day")
+            ttk.Label(parent, text=name, style="Weekday.TLabel").grid(
+                row=0, column=col, sticky="nsew", pady=(0, 8)
+            )
+
+        weeks = calendar.monthcalendar(today.year, today.month)
+        for row, week in enumerate(weeks, start=1):
+            parent.rowconfigure(row, weight=1)
+            for col, day in enumerate(week):
+                if day == 0:
+                    continue
+                style = "Today.TButton" if day == today.day else "Day.TButton"
+                ttk.Button(parent, text=str(day), style=style).grid(
+                    row=row, column=col, sticky="nsew", padx=4, pady=4
+                )
+
+    def build_calendar_side(self, parent, today):
+        streak_card = ttk.LabelFrame(
+            parent,
+            text="🔥 Серия",
+            style="Card.TLabelframe",
+            padding=(16, 12),
+        )
+        streak_card.pack(fill=tk.X, pady=(0, 12))
+
+        streak_row = ttk.Frame(streak_card, style="Card.TFrame")
+        streak_row.pack(fill=tk.X)
+        ttk.Label(streak_row, text="0", style="Streak.TLabel").pack(side=tk.LEFT)
+        ttk.Label(streak_row, text="дней подряд", style="Card.TLabel").pack(
+            side=tk.LEFT, padx=(12, 0), pady=(16, 0)
+        )
+        ttk.Label(
+            streak_card,
+            text="Лучшая серия: 0 дней  •  Всего отмечено: 0",
+            style="Muted.TLabel",
+        ).pack(anchor="w", pady=(6, 0))
+
+        note_card = ttk.LabelFrame(
+            parent,
+            text="📝 Запись дня",
+            style="Card.TLabelframe",
+            padding=(16, 12),
+        )
+        note_card.pack(fill=tk.BOTH, expand=True)
+
+        ttk.Label(
+            note_card,
+            text=f"Сегодня, {today.strftime('%d.%m.%Y')}",
+            style="Card.TLabel",
+        ).pack(anchor="w", pady=(0, 8))
+
+        self.day_note = tk.Text(
+            note_card,
+            height=8,
+            bg=FIELD,
+            fg=TEXT,
+            insertbackground=TEXT,
+            relief=tk.FLAT,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
+            font=(FONT, 11),
+            wrap=tk.WORD,
+            padx=10,
+            pady=8,
+        )
+        self.day_note.pack(fill=tk.BOTH, expand=True)
+
+        ttk.Button(note_card, text="💾 Сохранить запись", style="Primary.TButton").pack(
+            fill=tk.X, pady=(12, 0)
+        )
 
     # ------------------------------------------------------------- roadmap tab
-    def roadmap(self, parent):
-        container = ttk.Frame(parent, padding=(16, 12, 16, 8))
+    def build_roadmap(self, parent):
+        container = ttk.Frame(parent, padding=(16, 12, 16, 10))
         container.pack(fill=tk.BOTH, expand=True)
 
         left_panel = self.create_plans_panel(container)
@@ -284,29 +332,25 @@ class Window:
     def create_plans_panel(self, parent):
         panel = ttk.LabelFrame(
             parent,
-            text="📋 Мои RoadMaps (Планы)",
+            text="📋 Мои RoadMaps",
             style="Card.TLabelframe",
             padding=16,
-            width=360,
-            height=600,
+            width=340,
         )
         panel.pack_propagate(False)
 
-        btn_create = ttk.Button(
-            panel,
-            text="➕ Создать новый RoadMap",
-            style="Primary.TButton",
+        ttk.Button(panel, text="➕ Создать новый RoadMap", style="Primary.TButton").pack(
+            fill=tk.X, pady=(0, 14)
         )
-        btn_create.pack(fill=tk.X, pady=(0, 14))
 
         list_frame = ttk.Frame(panel, style="Card.TFrame")
         list_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 14))
 
         self.plans_listbox = tk.Listbox(
             list_frame,
-            bg="#212a34",
+            bg=FIELD,
             fg=TEXT,
-            selectbackground="#3d4b5a",
+            selectbackground=ACCENT,
             selectforeground="#ffffff",
             highlightthickness=1,
             highlightbackground=BORDER,
@@ -319,79 +363,82 @@ class Window:
         )
         self.plans_listbox.pack(fill=tk.BOTH, expand=True)
 
-        for plan in DEMO_PLANS:
-            self.plans_listbox.insert(tk.END, f"  {plan}")
-        self.plans_listbox.selection_set(0)
-
-        btn_delete = ttk.Button(
-            panel,
-            text="🗑 Удалить выбранный",
-            style="Muted.TButton",
+        self.plans_empty = ttk.Label(
+            list_frame,
+            text="Планов пока нет\nСоздайте первый RoadMap",
+            style="Muted.TLabel",
+            justify=tk.CENTER,
         )
-        btn_delete.pack(fill=tk.X)
+        self.refresh_plan_list()
+
+        ttk.Button(panel, text="🗑 Удалить выбранный", style="Muted.TButton").pack(fill=tk.X)
 
         return panel
 
     def create_details_panel(self, parent):
         panel = ttk.LabelFrame(
             parent,
-            text=f"Выбранный RoadMap: {DEMO_PLAN_TITLE}",
+            text="Выбранный RoadMap",
             style="Card.TLabelframe",
-            padding=(18, 14),
+            padding=(20, 16),
         )
 
-        self.create_progress_section(panel)
-        self.create_steps_section(panel)
-        self.create_add_step_row(panel)
-
-        return panel
-
-    def create_progress_section(self, parent):
-        self.progress_label = ttk.Label(
-            parent,
-            text="Прогресс: 50% (выполнено 3 из 6 шагов)",
-            style="Card.TLabel",
+        top_row = ttk.Frame(panel, style="Card.TFrame")
+        top_row.pack(fill=tk.X, pady=(0, 10))
+        ttk.Label(top_row, text="Прогресс: 0%", style="Card.TLabel").pack(side=tk.LEFT)
+        ttk.Label(top_row, text="выполнено 0 из 0 шагов", style="Muted.TLabel").pack(
+            side=tk.RIGHT
         )
-        self.progress_label.pack(anchor="w", pady=(0, 10))
 
         self.progress_bar = ttk.Progressbar(
-            parent,
+            panel,
             style="Green.Horizontal.TProgressbar",
             mode="determinate",
             maximum=100,
-            value=50,
+            value=0,
         )
         self.progress_bar.pack(fill=tk.X, pady=(0, 18))
 
-    def create_steps_section(self, parent):
-        steps_frame = ttk.Frame(parent, style="Card.TFrame")
-        steps_frame.pack(fill=tk.BOTH, expand=True)
+        self.steps_frame = ttk.Frame(panel, style="Card.TFrame")
+        self.steps_frame.pack(fill=tk.BOTH, expand=True)
 
-        self.step_vars = []
-        for text, checked in DEMO_STEPS:
-            var = tk.BooleanVar(value=checked)
-            self.step_vars.append(var)
-            cb = ttk.Checkbutton(
-                steps_frame,
-                text=text,
-                variable=var,
-                style="Card.TCheckbutton",
-            )
-            cb.pack(anchor="w", pady=2)
+        ttk.Label(
+            self.steps_frame,
+            text="Шагов пока нет.\nДобавьте первый шаг в поле ниже.",
+            style="Muted.TLabel",
+            justify=tk.CENTER,
+        ).pack(expand=True)
 
-    def create_add_step_row(self, parent):
-        row = ttk.Frame(parent, style="Card.TFrame")
+        row = ttk.Frame(panel, style="Card.TFrame")
         row.pack(fill=tk.X, pady=(14, 0))
 
-        label = ttk.Label(row, text="Добавить новый шаг:", style="Card.TLabel")
-        label.pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Label(row, text="Новый шаг:", style="Card.TLabel").pack(
+            side=tk.LEFT, padx=(0, 10)
+        )
 
         self.step_entry = ttk.Entry(row, style="Dark.TEntry")
         self.step_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 10))
         self._set_placeholder(self.step_entry, "Введите название шага...")
 
-        btn_add = ttk.Button(row, text="➕ Добавить шаг", style="Add.TButton")
-        btn_add.pack(side=tk.LEFT)
+        ttk.Button(
+            row,
+            text="➕ Добавить шаг",
+            style="Primary.TButton",
+            command=lambda: save_data(self.roadmaps),
+        ).pack(side=tk.LEFT)
+
+        return panel
+
+    def refresh_plan_list(self):
+        self.plans_listbox.delete(0, tk.END)
+        for roadmap in self.roadmaps:
+            title = roadmap.get("title", "Без названия") if isinstance(roadmap, dict) else str(roadmap)
+            self.plans_listbox.insert(tk.END, f"  {title}")
+
+        if self.roadmaps:
+            self.plans_empty.place_forget()
+        else:
+            self.plans_empty.place(relx=0.5, rely=0.5, anchor="center")
 
     @staticmethod
     def _set_placeholder(entry, text):
